@@ -13,7 +13,7 @@ Run `ng build ngds-forms` to build the project. The build artifacts will be stor
 
 ## Publishing
 
-After building your library with `ng build ngds-forms`, go to the dist folder `cd dist/ngds-forms` and run `npm publish`.
+Published from CI only: see Developer Notes in the repository README.
 
 ## Running unit tests
 

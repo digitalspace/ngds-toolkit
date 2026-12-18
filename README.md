@@ -8,9 +8,9 @@ This project was generated with [Angular CLI](https://github.com/angular/angular
 
 To contribute to this library, fork the main repository and push contributrions to your fork. Create PRs to merge with the main repository from your fork.
 
-To create a new release of the library on npm, create a Github release. Ensure the version tag is valid `semver`, ie `v1.2.3`.
+To release `@digitalspace/ngds-forms`, bump `version` in `projects/ngds-forms/package.json`, merge, then create a GitHub release tagged `forms-vX.Y.Z` with the same version.
 
-The `Publish to NPM` Github Action will automatically publish the library to `@digitalspace/ngds-toolkit`: https://www.npmjs.com/package/@digitalspace/ngds-toolkit
+The `Publish NPM` GitHub Action builds the library and stages that version on npm through trusted publishing, with provenance; no npm token is stored. An npm maintainer of the package then approves it with 2FA, at npmjs.com under Settings, Staged Packages, or with `npm stage approve <stage-id>` (`npm stage list @digitalspace/ngds-forms` shows the id). Only then can apps install it: https://www.npmjs.com/package/@digitalspace/ngds-forms
 
 ## Local development
 
