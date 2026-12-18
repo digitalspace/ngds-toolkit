@@ -1,87 +1,49 @@
 name: Publish NPM
 
+# A release tagged forms-vX.Y.Z stages that version of ngds-forms on npm for a maintainer to approve.
 on:
   release:
     types: [created]
 
 env:
   DIST_FOLDER: dist
-  PACKAGE_NAME_COMMON: ngds-common-components
   PACKAGE_NAME_FORMS: ngds-forms
 
 jobs:
   package:
     name: "Publish to NPM"
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [22]
+    permissions:
+      contents: write # gh-pages deploy
+      id-token: write # npm trusted publishing
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
-          registry-url: 'https://registry.npmjs.org'
-          scope: "@digitalspace"
-      - uses: actions/cache@v3
-        with:
-          path: "**/node_modules"
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/yarn.lock') }}
-
-      ### Install if no cache exists ###
-      - name: Setup node
-        uses: actions/setup-node@v3
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: "yarn"
+          # Node 24 ships npm 11, which trusted publishing needs (11.5.1 or later).
+          node-version: 24
+          # No registry-url: OIDC needs no .npmrc.
+          # No dependency or build cache: a poisoned cache could run code that holds the OIDC token.
       - run: yarn install --silent --frozen-lockfile
 
-      ### Build if no cache exists ###
-      - name: Cache Build
-        id: cache-build
-        uses: actions/cache@v3
-        with:
-          path: |
-            **/dist
-          key: ${{ github.sha }}-dist
       - name: Run Build
-        if: steps.cache-build.outputs.cache-hit != 'true'
         run: |
           yarn build
-          yarn build $PACKAGE_NAME_FORMS
-          yarn build $PACKAGE_NAME_COMMON
+          yarn build "$PACKAGE_NAME_FORMS"
 
-      ### Config NPM Credentials
+      ### Git identity for the Pages deploy
       - run: |
           git config --global user.email ${{ secrets.EMAIL }}
           git config --global user.name ${{ secrets.USERNAME }}
-      
-      ### Setup .npmrc for authentication
-      - run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
-          echo "@digitalspace:registry=https://registry.npmjs.org/" >> ~/.npmrc
 
-      ### Publish NGDS-Forms (tag: forms-vX.Y.Z)
-      - name: Publish ngds-forms
+      ### Stage NGDS-Forms (tag: forms-vX.Y.Z)
+      - name: Stage ngds-forms on npm
         if: startsWith(github.ref_name, 'forms-v')
         run: |
           VERSION="${GITHUB_REF_NAME#forms-v}"
-          cd $DIST_FOLDER/$PACKAGE_NAME_FORMS
+          cd "$DIST_FOLDER/$PACKAGE_NAME_FORMS"
           npm version "$VERSION" --allow-same-version --no-git-tag-version
-          npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      ### Publish NGDS-Common-Components (tag: common-vX.Y.Z)
-      - name: Publish ngds-common-components
-        if: startsWith(github.ref_name, 'common-v')
-        run: |
-          VERSION="${GITHUB_REF_NAME#common-v}"
-          cd $DIST_FOLDER/$PACKAGE_NAME_COMMON
-          npm version "$VERSION" --allow-same-version --no-git-tag-version
-          npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          npm stage publish --access public --provenance
 
       - name: Deploy to Pages
         run: |

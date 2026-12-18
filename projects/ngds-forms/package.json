@@ -1,6 +1,10 @@
 {
   "name": "@digitalspace/ngds-forms",
-  "version": "0.0.138",
+  "version": "0.0.139",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/digitalspace/ngds-toolkit.git"
+  },
   "peerDependencies": {
     "@angular/common": "^16.0.0",
     "@angular/core": "^16.0.0",
